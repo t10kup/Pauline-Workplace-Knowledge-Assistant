@@ -1,4 +1,4 @@
-# Pauline’s Workplace Knowledge Assistant
+# Workplace Knowledge Assistant
 
 A document-based AI assistant configured in Microsoft Foundry and published to Microsoft Teams and Microsoft 365 Copilot Chat.
 
