@@ -1,25 +1,29 @@
 # Pauline’s Workplace Knowledge Assistant
 
-A Microsoft Foundry knowledge assistant configured with sample company policies and published to Microsoft Teams and Microsoft 365 Copilot Chat.
+A document-based AI assistant configured in Microsoft Foundry and published to Microsoft Teams and Microsoft 365 Copilot Chat.
 
-This project documents my implementation of an instructor-led lab, including configuration, testing, publishing, and troubleshooting.
+I configured the model, agent instructions, and document retrieval; tested responses across interfaces; and investigated unsupported answers. This project builds on an instructor-provided lab using fictional company policies.
 
-## Purpose
+## Project Overview
 
-Help employees find answers to common workplace policy questions through a conversational interface.
+Employees often need quick answers to questions about passwords, laptop security, and remote work. This assistant makes sample policy information accessible through conversational interfaces.
 
-The lab uses fictional Contoso documents covering IT security and remote work. No actual employer documents were used.
+The project uses fictional Contoso IT security and remote work policies. No actual employer documents were used.
+
+**Deployment status:** Published and demonstrated in Teams and Microsoft 365 Copilot Chat. Source validation and missing-information handling remain under review.
 
 ## Technologies
 
-- Microsoft Azure
-- Microsoft Foundry
-- GPT-4.1-mini
-- File search with uploaded policy documents
-- Microsoft Entra ID
-- Azure Bot Service
-- Microsoft Teams
-- Microsoft 365 Copilot Chat
+| Technology | Role |
+|---|---|
+| Microsoft Azure | Subscription and resource management |
+| Microsoft Foundry | Agent configuration, model selection, and playground testing |
+| GPT-4.1-mini | Response generation |
+| File search | Retrieval from uploaded policy documents |
+| Microsoft Entra ID | Shared organizational identity |
+| Azure Bot Service | Connection between the published agent and Microsoft 365 channels |
+| Microsoft Teams | Agent chat interface |
+| Microsoft 365 Copilot Chat | Additional interface for accessing the agent |
 
 ## Configuration
 
@@ -28,82 +32,127 @@ The lab uses fictional Contoso documents covering IT security and remote work. N
 | Foundry project | enterprise-agent-lab |
 | Agent | enterprise-knowledge-agent |
 | Model | gpt-4.1-mini |
-| Knowledge files | it_security_policy.txt and remote_work_policy.txt |
-| Interaction | Text |
+| Interaction mode | Text |
+| Knowledge documents | it_security_policy.txt and remote_work_policy.txt |
 | Interfaces tested | Foundry playground, Teams, and Copilot Chat |
 
 Azure and Microsoft 365 were configured within the same lab organization using the same work account.
 
-File search supplies relevant document content to the agent when answering questions. The uploaded documents were used for retrieval, not model training.
+The agent uses File search to retrieve relevant passages from the uploaded documents. These documents provide reference material during response generation; they were not used to train the model.
 
-## Work Completed
+## Implementation
 
 - Created a Microsoft 365 lab organization and confirmed Teams access.
-- Configured an Azure subscription in the same organization.
+- Configured an Azure subscription within the same organization.
 - Created the Foundry project and agent.
-- Added instructions and attached the two sample policy documents.
-- Tested policy questions in the Foundry playground.
+- Selected GPT-4.1-mini and added the baseline agent instructions.
+- Uploaded and attached the sample IT security and remote work policies.
+- Tested policy questions and missing-information behavior in the playground.
+- Strengthened the instructions after observing unsupported policy details.
 - Registered the Microsoft.BotService resource provider.
-- Published the agent to Teams and Microsoft 365.
-- Verified responses in Teams and Microsoft 365 Copilot Chat.
+- Published the agent and demonstrated responses in Teams and Copilot Chat.
+- Documented configuration, test results, and deployment evidence.
 
-## Testing and Observations
+## Testing and Results
 
-| Test | Observation |
+Testing covered both questions supported by the documents and a question intentionally outside their scope.
+
+| Test | Observed result |
 |---|---|
-| Password requirements | Playground and Teams responses matched the instructor’s expected requirements and displayed citation markers. |
-| Remote work core hours | Playground and Teams responses returned Monday–Friday, 9:00 AM–3:00 PM local time. |
-| Laptop encryption | Playground response identified BitLocker and displayed a policy citation. |
-| Missing parental leave information | The initial playground response supplied unsupported details. After strengthening the instructions, a playground retest correctly acknowledged missing information. The Teams response later supplied policy details again; source and published-configuration review remain pending. |
-| MFA methods in Copilot Chat | The agent responded and named the IT Security Policy. A clickable source citation was not visible in the captured response, so document-level verification remains pending. |
+| Password requirements | Playground and Teams responses included the expected minimum length, complexity, expiration, and password-history requirements, with citation markers. |
+| Remote work hours | Playground and Teams responses returned Monday–Friday, 9:00 AM–3:00 PM in the employee’s local time zone. |
+| Laptop encryption | The playground response identified BitLocker full disk encryption, IT-managed setup, and company storage of the recovery key, with a policy citation. |
+| Missing parental leave information | The initial playground response supplied unsupported details. Following an instruction update, a playground retest acknowledged the missing information and recommended contacting HR. A later Teams response supplied policy details again; source and published-configuration review remain pending. |
+| MFA methods in Copilot Chat | The agent returned a response and named the IT Security Policy. A clickable source citation was not visible in the captured response; comparison with the document remains pending. |
 
-These observations demonstrate working deployment and retrieval for several questions. They do not establish that every answer is accurate or supported.
+The results demonstrate successful deployment and document retrieval for several tested questions. Answer reliability requires further validation, particularly when the documents do not contain the requested information.
 
-## Troubleshooting
+## Troubleshooting and Lessons Learned
 
 ### Subscription quota initialization
 
 The first playground request returned:
 
-“deployment_disabled — Instant inference quota is still being initialized for this subscription.”
+> deployment_disabled — Instant inference quota is still being initialized for this subscription.
 
 A later retry succeeded without recreating the project.
 
-### Handling missing information
+### Understanding organizational identity
 
-The parental leave test showed why testing must include questions that the source documents cannot answer.
+Learned how Azure and Microsoft 365 use the same Microsoft Entra tenant for organizational identity, while their subscriptions and billing remain separate. Using the same work account across Azure, Foundry, and Teams helped me understand how the services connect.
+  
+### Instruction refinement
 
-I strengthened the instructions to require answers supported by the uploaded documents and to prohibit invented policy details or contact information. The different playground and Teams results remain an investigation item.
+I added an explicit requirement to answer company-policy questions using the uploaded documents, acknowledge missing information, and avoid inventing policy details or contact information.
 
-## Screenshots
+The tests reinforced three practical lessons:
 
-Project evidence will be stored in `docs/images/`, including:
+- Test the published agent in each interface, even after a successful playground test.
+- Check whether a cited source actually supports the answer.
+- Include questions outside the documents’ scope when evaluating an assistant.
 
-- Agent configuration and uploaded documents
-- Playground tests
-- Bot Service provider registration
-- Publishing confirmation
-- Teams responses
-- Copilot Chat response
+## Deployment Evidence
 
-Public screenshots are reviewed to remove account details, tenant identifiers, subscription IDs, and secrets.
+### Microsoft Teams
+
+Password policy response from the published agent:
+
+![Password policy answer in Teams](docs/images/11-teams-password-policy-answer.png)
+
+### Microsoft 365 Copilot Chat
+
+MFA policy response from the published agent:
+
+![MFA policy response in Copilot Chat](docs/images/13-copilot-mfa-policy-answer.png)
+
+### Foundry Playground
+
+Password requirements returned with a document citation:
+
+![Password answer with citation](docs/images/04-password-policy-with-citation.png)
+
+<details>
+<summary>View configuration and additional test screenshots</summary>
+
+### Agent Configuration
+
+![Agent configuration](<docs/images/Enterprise Agent Configuration.png.png>)
+
+### Policy Documents
+
+![Uploaded policy documents](docs/images/policy-files-attached.png.png)
+
+### Remote Work and Encryption Tests
+
+![Remote work and encryption answers](docs/images/05-remote-work-and-encryption-tests.png)
+
+### Missing-Information Playground Retest
+
+![Parental leave playground retest](docs/images/07-parental-leave-retest-passed.png)
+
+### Bot Service Provider Registration
+
+![Bot Service provider registered](docs/images/08-bot-service-provider-registered.png)
+
+### Publishing Confirmation
+
+![Agent published successfully](docs/images/09-agent-publish-success.png)
+
+</details>
+
+Additional screenshots are available in [docs/images](docs/images/).
 
 ## Current Status
 
-The agent has been published and has responded in Teams and Microsoft 365 Copilot Chat.
+**Deployment complete:** The agent is published and has responded in Microsoft Teams and Microsoft 365 Copilot Chat. Screenshots are included in this repository.
 
-Pending work:
-- Review the Teams parental leave response and its cited source.
-- Verify the Copilot MFA response against the uploaded policy.
-- Add screenshots and configuration files to this repository.
-- Complete resource cleanup and record the outcome.
+Further source validation and missing-information testing remain under review. Azure resource cleanup is pending.
 
 ## Attribution
 
-Based on the instructor’s
-[Microsoft AI Agent Deployment lab](https://github.com/SHADRACK-NAKOBA/Microsoft-AI-Agent-Deployment).
+Based on the instructor’s [Microsoft AI Agent Deployment lab](https://github.com/SHADRACK-NAKOBA/Microsoft-AI-Agent-Deployment).
 
-The original lab provides the deployment guide, baseline instructions, and sample policy documents. This repository records my configuration, instruction refinement, testing, and deployment evidence.
+The original lab provides the deployment guide, baseline instructions, and sample policy documents. This repository documents my implementation, instruction refinement, testing, troubleshooting, and deployment evidence.
 
 ## Author
 
